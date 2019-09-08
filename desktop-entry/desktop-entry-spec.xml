@@ -71,6 +71,15 @@
           </address>
         </affiliation>
       </author>
+      <author>
+        <firstname>Zander</firstname>
+        <surname>Brown</surname>
+        <affiliation>
+          <address>
+            <email>zbrown@gnome.org</email>
+          </address>
+        </affiliation>
+      </author>
     </authorgroup>
   </articleinfo>
 
@@ -643,6 +652,8 @@
 	    <entry id="key-terminal"><varname>Terminal</varname></entry>
 	    <entry>
            Whether the program runs in a terminal window.
+           See <link linkend="terminal"><varname>Terminal</varname> key</link>
+           for information about how this is handled
 	    </entry>
 	    <entry>boolean</entry>
 	    <entry>NO</entry>
@@ -947,6 +958,114 @@
       field code expansion inside a quoted argument is undefined. The %F and
       %U field codes may only be used as an argument on their own.
     </para>
+  </sect1>
+  <sect1 id="terminal">
+    <title>The <varname>Terminal</varname> key</title>
+    <para>
+      The <varname>Terminal</varname> key (when <literal>true</literal>)
+      indicates that <varname>Exec</varname> should be run by a terminal
+      emulator rather than the desktop environment
+    </para>
+    <para>
+      Entries of
+      <literal><varname>Type</varname>=<constant>Application</constant></literal>
+      can declare themselves as "terminal handlers" which the desktop environment
+      may use to handle "terminal apps", this is done though special MIME Types
+      allowing the user to select a default handler through the provisions of the
+      <ulink url="https://specifications.freedesktop.org/mime-apps-spec/latest/index.html">
+      MIME Applications Associations Specification</ulink> 
+    </para>
+    <para>
+      All handlers MUST implement <constant>x-terminal-handler/standard</constant>
+      but may choose to support <constant>x-terminal-handler/enhanced</constant>,
+      desktop environments should only consider
+      <constant>x-terminal-handler/standard</constant> when selecting a handler
+    </para>
+    <para>
+      It is RECOMMENDED that desktop environments include fallback mechanism to
+      use when no handlers are available
+    </para>
+    <sect2 id="terminal-standard">
+      <title>Standard handlers (<constant>x-terminal-handler/standard</constant>)</title>
+      <para>
+        Terminal handlers MUST provide this interface
+      </para>
+      <itemizedlist>
+        <listitem>
+          <para>
+            <literal>-e <varname>&lt;command&gt;</varname> <varname>&lt;flags*&gt;</varname></literal> flag
+          </para>
+          <para>
+            <literal>-e</literal> should consume all further arguments
+            and pass them to the command being run, for example
+            <literal>terminal -a demo -e ls -la</literal> would start
+            a terminal for <literal>ls -la</literal>
+          </para>
+          <para>
+            Implementations MUST ensure <literal>-e</literal> is the
+            final flag provided to the handler
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Emulates a DEC VT100 terminal (or compatible)
+          </para>
+        </listitem>
+      </itemizedlist>
+      <para>
+        Note that
+        <ulink url="https://www.debian.org/doc/debian-policy/ch-customized-programs.html#packages-providing-a-terminal-emulator">
+        Debian's <literal>x-terminal-emulator</literal></ulink> is
+        a valid <constant>x-terminal-handler/standard</constant>
+        implementation
+      </para>
+    </sect2>
+    <sect2 id="terminal-enhanced">
+      <title>Enhanced handlers (<constant>x-terminal-handler/enhanced</constant>)</title>
+      <para>
+        Terminal handlers MAY provide this interface
+      </para>
+      <itemizedlist>
+        <listitem>
+          <para>
+            <literal>--desktop-id=<varname>&lt;desktop-id&gt;</varname></literal> flag
+          </para>
+          <para>
+            This flag tells the handler that is being run to handle
+            <varname>&lt;desktop-id&gt;</varname>, this allows the handler to
+            provide various integrations
+          </para>
+          <para>
+            Possible integrations include:
+            <itemizedlist>
+              <listitem>
+                <para>
+                  Setting window title according to the <varname>Name</varname>
+                  key
+                </para>
+              </listitem>
+              <listitem>
+                <para>
+                  Setting window icon according to the <varname>Icon</varname>
+                  key
+                </para>
+              </listitem>
+              <listitem>
+                <para>
+                  Register a <varname>&lt;desktop-id&gt;</varname> specific
+                  instance with the session manager
+                </para>
+              </listitem>
+            </itemizedlist>
+          </para>
+          <para>
+            <literal>--desktop-id</literal> should be passed before
+            <literal>-e</literal>, for example
+            <literal>my-terminal --desktop-id=htop.desktop -e htop</literal>
+          </para>
+        </listitem>
+      </itemizedlist>
+    </sect2>
   </sect1>
   <sect1 id="dbus">
     <title>D-Bus Activation</title>
@@ -1273,6 +1392,19 @@ Exec=fooview --create-new
 Name=Create a new Foo!
 Icon=fooview-new
     </programlisting>
+    <sect1 id="example-terminal-handler">
+      <title>Example terminal hander</title>
+      <programlisting>
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=My Terminal
+Comment=An awesome enhanced terminal emulator
+Exec=my-terminal
+Icon=my-terminal
+MimeType=x-terminal-handler/standard;x-terminal-handler/enhanced;
+      </programlisting>
+    </sect1>
   </appendix>
   <appendix id="kde-items">
   <title>Currently reserved for use within KDE</title>
@@ -1627,6 +1759,13 @@ Icon=fooview-new
   </appendix>
   <appendix>
     <title>Changes to this Specification</title>
+    <section>
+      <title>Changes from version 1.2 to 1.3</title>
+      <para>
+        Formalise handling of entries with
+        <literal><varname>Terminal</varname>=True</literal>
+      </para>
+    </section>
     <section>
       <title>Changes from version 1.1 to 1.2</title>
       <para>

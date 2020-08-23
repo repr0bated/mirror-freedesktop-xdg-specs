@@ -305,6 +305,46 @@
 			</section>
 
 			<section>
+				<title>Algorithm: external</title>
+
+				<segmentedlist>
+					<?dbhtml list-presentation="list"?>
+					<segtitle>Session algorithm</segtitle>
+					<segtitle><link linkend='org.freedesktop.Secret.Service.OpenSession'>
+					Session input</link></segtitle>
+					<segtitle><link linkend='org.freedesktop.Secret.Service.OpenSession'>
+					Session output</link></segtitle>
+					<segtitle><link linkend='type-Secret'>
+					<classname>Secret</classname> parameter</link></segtitle>
+					<seglistitem>
+						<!-- TODO: literal? -->
+						<seg><emphasis>external</emphasis></seg>
+						<seg>empty string</seg>
+						<seg>empty string</seg>
+						<seg>empty string</seg>
+					</seglistitem>
+				</segmentedlist>
+
+				<para>
+				    The external algorithm utilizes a pre-opened Unix file descriptor to exchange secrets.
+				    This way the service and client can securely transfer the secrets without imposing encryption.
+				</para>
+
+				<para>
+				    Note that this algorithm requires the client to use the
+				    <link linkend='org.freedesktop.Secret.Item.GetSecretFromFd'><function>GetSecretFromFd()</function></link> and
+				    <link linkend='org.freedesktop.Secret.Item.SetSecretFromFd'><function>SetSecretFromFd()</function></link> methods, instead of
+				    the <link linkend='org.freedesktop.Secret.Item.GetSecret'><function>GetSecret()</function></link>,
+				    <link linkend='org.freedesktop.Secret.Item.SetSecret'><function>SetSecret()</function></link>, and
+				    <link linkend='org.freedesktop.Secret.Service.GetSecrets'><function>GetSecrets()</function></link> methods.
+				    The latter methods will return error if the external algorithm is negotiated.
+				</para>
+
+				<para>It is strongly recommended that a service implementing this API support
+				the <emphasis>external</emphasis> algorithm.</para>
+			</section>
+
+			<section>
 				<title>Algorithm: plain</title>
 
 				<segmentedlist>
@@ -327,8 +367,9 @@
 
 				<para>The plain algorithm does no encryption whatsoever.</para>
 
-				<para>It is strongly recommended that a service implementing this API support
-				the <emphasis>plain</emphasis> algorithm.</para>
+				<para>While the <emphasis>plain</emphasis> algorithm does not provide any protection on
+				the exchanged secrets, it is recommended that a service implementing this API support
+				this algorithm for compatibility reasons.</para>
 			</section>
 
 			<section>
@@ -364,6 +405,9 @@
 				<para>The public keys are transferred as an array of bytes representing an
 				unsigned integer of arbitrary size, most-significant byte first (e.g., the
 				integer 32768 is represented as the 2-byte string 0x80 0x00)</para>
+
+				<para>This algorithm is deprecated and the new applications are recommended to use
+				the <emphasis>external</emphasis> algorithm instead.</para>
 			</section>
 
 		</chapter>

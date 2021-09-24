@@ -239,6 +239,9 @@
 
 			<para>More than one session may opened by a client application, although this is
 			not normally necessary.</para>
+
+			<para>On the client side, a session should be treated as thread-local and not be shared among multiple threads.
+			This allows all the operations on the session to be processed in order on the server side.</para>
 		</chapter>
 
 		<chapter xml:id='transfer-secrets'>
@@ -319,7 +322,7 @@
 					<seglistitem>
 						<!-- TODO: literal? -->
 						<seg><emphasis>external</emphasis></seg>
-						<seg>empty string</seg>
+						<seg>Indices of client supplied Unix file descriptors where secrets are read and written (DBus type '(hh)')</seg>
 						<seg>empty string</seg>
 						<seg>empty string</seg>
 					</seglistitem>
@@ -328,20 +331,33 @@
 				<para>
 				    The external algorithm utilizes a pre-opened Unix file descriptor to exchange secrets.
 				    This way the service and client can securely transfer the secrets without imposing encryption.
+				    It is strongly recommended that a service implementing this API support the <emphasis>external</emphasis> algorithm.
 				</para>
 
 				<para>
-				    Note that this algorithm requires the client to use the
-				    <link linkend='org.freedesktop.Secret.Item.GetSecretFromFd'><function>GetSecretFromFd()</function></link> and
-				    <link linkend='org.freedesktop.Secret.Item.SetSecretFromFd'><function>SetSecretFromFd()</function></link> methods, instead of
-				    the <link linkend='org.freedesktop.Secret.Item.GetSecret'><function>GetSecret()</function></link>,
-				    <link linkend='org.freedesktop.Secret.Item.SetSecret'><function>SetSecret()</function></link>, and
-				    <link linkend='org.freedesktop.Secret.Service.GetSecrets'><function>GetSecrets()</function></link> methods.
-				    The latter methods will return error if the external algorithm is negotiated.
+				    Before opening the session, the client needs to prepare a pair of file descriptors used for communicating with the server.
+				    Such pairs are typically created using the <literal>pipe</literal> or <literal>socketpair</literal> system calls.
 				</para>
 
-				<para>It is strongly recommended that a service implementing this API support
-				the <emphasis>external</emphasis> algorithm.</para>
+				<para>
+				    When the <link linkend='org.freedesktop.Secret.Item.SetSecret'><function>SetSecret()</function></link> is called,
+				    the server reads a secret value from the <emphasis>read</emphasis> file descriptor in the following format:
+				    <simplelist>
+				      <member>length: 4-byte length of the secret value</member>
+				      <member>secret: secret value in the <emphasis>length</emphasis> bytes</member>
+				    </simplelist>
+				    The byte order of the length field is determined through the DBus message header.
+				</para>
+
+				<para>
+				    Conversely, when the <link linkend='org.freedesktop.Secret.Item.GetSecret'><function>GetSecret()</function></link> is called,
+				    the server writes any secret to the <emphasis>write</emphasis> file descriptor in the same format.
+				</para>
+
+				<para>
+				    The file descriptors on the server will remain open until the client calls the
+				    <link linkend='org.freedesktop.Secret.Session.Close'><function>Close()</function></link> or it disconnects.
+				</para>
 			</section>
 
 			<section>

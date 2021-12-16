@@ -852,9 +852,10 @@
        <row>
         <entry><literal>"action-icons"</literal></entry>
         <entry>
-         Supports using icons instead of text for displaying actions.
+         Supports using icons for displaying actions.
          Using icons for actions must be enabled on a per-notification
          basis using the "action-icons" hint.
+         The server is free to display actions as text, icons or both.
         </entry>
        </row>
        <row>

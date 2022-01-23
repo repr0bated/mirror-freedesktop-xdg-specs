@@ -1,7 +1,7 @@
 image: fedora:30
 
 variables:
-  DEPENDENCIES: xmlto docbook-utils libxslt make git discount python2-cheetah python2-docutils
+  DEPENDENCIES: xmlto docbook-utils libxslt make git discount python2-cheetah python3-docutils
   LANG: C.UTF-8
   GIT_SUBMODULE_STRATEGY: recursive
 

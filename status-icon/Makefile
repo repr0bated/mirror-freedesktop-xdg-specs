@@ -1,7 +1,7 @@
 all: html/status-icon-spec.html
 
-html/status-icon-spec.html: status-icon-spec.rst
-	rst2html --stylesheet-file=../web-export/simple.css $< $@
+html/status-icon-spec.html: status-icon-spec.rst gen/org.freedesktop.StatusIcon.rst
+	rst2html --stylesheet-path=../web-export/simple.css $< $@
 
 gen/org.freedesktop.StatusIcon.rst: org.freedesktop.StatusIcon.xml
 	mkdir -p gen

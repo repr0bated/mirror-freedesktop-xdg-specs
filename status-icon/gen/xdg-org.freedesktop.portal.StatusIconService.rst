@@ -34,9 +34,9 @@ preferences for sent icons.
 
 It should include these defined keys:
 
-- "size" (integer): Preferred size of icons in pixels assuming equal height and width, e.g. 24
-- "dpi-scale" (integer): DPI scale e.g. 2. Assumed `1` if missing.
-- "symbolic" (bool): If symbolic icons are preferred. Assumed `true` if missing.
+- ``"size"`` (integer): Preferred size of icons in pixels assuming equal height and width, e.g. 24
+- ``"dpi-scale"`` (integer): DPI scale e.g. 2. Assumed `1` if missing.
+- ``"symbolic"`` (bool): If symbolic icons are preferred. Assumed `true` if missing.
 
 The expected size of icons are typically 24px, 32px, or 48px.
 

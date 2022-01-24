@@ -55,7 +55,6 @@ Notable differences from the org.kde.StatusNotifier specs:
 - IconName and IconPixmap is now a single Icon property in serialized variant format that allows for setting icon by name(s) or by bytes of data. Matches org.freedesktop.portal.Notification.
 - OverlayIcon was removed. The application is in a better position to send the exact icon it wants rather than having many host implementations handle this.
 - Add IconPreferences to the service so applications can ahead of time know what icon data to send.
-- Remove ItemIsMenu. You can return an empty string to indicate no object.
 - Changed Category to an enum, as general DBus documentation recommends.
 
 

@@ -35,6 +35,8 @@
         There may be further restrictions on the supported kinds of icons.
     -->
     <property name="Icon" type="v" access="read"/>
+    <!-- ItemIsMenu: The icon only supports the context menu, the visualization should prefer showing the menu instead of Activate() -->
+    <property name="ItemIsMenu" type="b" access="read"/>
     <!-- Menu: Exported org.gtk.Menus object or empty string if none.
 
          See https://wiki.gnome.org/Projects/GLib/GApplication/DBusAPI#org.gtk.Menus

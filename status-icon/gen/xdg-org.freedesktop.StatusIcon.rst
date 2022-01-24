@@ -98,6 +98,18 @@ There may be further restrictions on the supported kinds of icons.
 
 
 
+org.freedesktop.StatusIcon:ItemIsMenu
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+::
+
+    ItemIsMenu readable b
+
+
+The icon only supports the context menu, the visualization should prefer showing the menu instead of Activate()
+
+
+
 org.freedesktop.StatusIcon:Menu
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

@@ -930,6 +930,15 @@
          <literal>"suppress-sound"</literal> hints.
         </entry>
        </row>
+       <row>
+        <entry><literal>"sound-name"</literal></entry>
+        <entry>
+         The server supports named sound from the freedesktop.org
+         <ulink url="http://0pointer.de/public/sound-naming-spec.html">sound naming specification</ulink>
+         on notifications. If returned, the server must support the
+         <literal>"sound-name"</literal> hint.
+        </entry>
+       </row>
       </tbody>
      </tgroup>
     </table>

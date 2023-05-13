@@ -1,0 +1,169 @@
+<?xml version="1.0"?>
+
+<node name="/" xmlns:doc="http://www.freedesktop.org/dbus/1.0/doc.dtd">
+  <!--
+      org.freedesktop.StatusIcon:
+      @short_description: Interface for application exposed status icons
+   -->
+  <interface name="org.freedesktop.StatusIcon">
+    <!-- Id: Unique identifier for the icon. This is only informative and MAY be used sorting purposes. -->
+    <property name="Id" type="s" access="read"/>
+    <!-- Category: General category of icon. This MAY be used for sorting purposes and MUST NOT change the presentation.
+        
+        Currently defined categories are:
+
+        - ``0``: Application (default): The item describes the status of a generic application, for instance the current state of a media player.
+        - ``1``: Communications: The item describes the status of communication oriented applications, like an instant messenger or an email client.
+        - ``2``: SystemServices: The item describes services of the system not seen as a stand alone application by the user, such as an indicator for the activity of a disk indexing service.
+        - ``3``: Hardware: The item describes the state and control of a particular hardware, such as an indicator of the battery charge or sound card volume control.
+    -->
+    <property name="Category" type="u" access="read"/>
+    <!-- Title: Descriptive title for the application, this MAY be shown by the host -->
+    <property name="Title" type="s" access="read"/>
+    <!-- ToolTip: Tooltip text to show on hover, this MAY be shown by the host -->
+    <property name="ToolTip" type="s" access="read"/>
+    <!--
+        Icon: The icon to show on the host.
+        Its format is a serialized icon (see `g_icon_serialize()`).
+        The portal only accepts serialized GThemedIcon and GBytesIcons.
+        
+        Both of these have the form (sv). For themed icons, the string is "themed", and the value is
+        an array of strings containing the icon names. For bytes icons, the string is "bytes", and
+        the value is a bytestring containing the icon data in png, jpeg or svg form.
+        For historical reasons, it is also possible to send a simple string for themed icons with a single icon name.
+
+        There may be further restrictions on the supported kinds of icons.
+    -->
+    <property name="Icon" type="v" access="read"/>
+    <!-- ItemIsMenu: The icon only supports the context menu, the visualization should prefer showing the menu instead of Activate() -->
+    <property name="ItemIsMenu" type="b" access="read"/>
+    <!-- Menu: Exported org.gtk.Menus object or empty string if none.
+
+         See https://wiki.gnome.org/Projects/GLib/GApplication/DBusAPI#org.gtk.Menus
+         TODO: This needs to have a good Qt story. Something exists here: https://github.com/KDE/plasma-workspace/tree/master/gmenu-dbusmenu-proxy
+    -->
+    <property name="Menu" type="o" access="read"/>
+
+    <!--
+        Activate: Called when the icon received a primary (left) or middle click.
+        @platform_data: Platform specific data.
+
+        Currently defined keys for @platform_data:
+
+        - ``desktop-startup-id`` (string): The same value as would be stored in the DESKTOP_STARTUP_ID environment variable, as specified by the `Startup Notification Protocol Specification <https://specifications.freedesktop.org/startup-notification-spec/startup-notification-latest.txt>`_.
+        - ``activation-token`` (string): The same value as would be stored in the XDG_ACTIVATION_TOKEN environment variable, as specified by the `XDG Activation protocol for Wayland <https://gitlab.freedesktop.org/wayland/wayland-protocols/-/tree/main/staging/xdg-activation>`_. 
+    -->
+    <method name="Activate">
+      <arg name="platform_data" type="a{sv}" direction="in"/>
+    </method>
+
+    <!--
+        Scroll: Called on mouse scroll while over the icon.
+        @delta: ``-1`` when a scroll down event happens and ``+1`` for a scroll up event.
+    -->
+    <method name="Scroll">
+        <arg name="delta" type="i" direction="in"/>
+    </method>
+  </interface>
+
+
+  <!--
+      org.freedesktop.portal.StatusIconService:
+      @short_description: Portal interface that registers status icons.
+   -->
+  <interface name="org.freedesktop.portal.StatusIconService" path="/org/freedesktop/portal/desktop/">
+    <!--
+        Internally how this is implemented is undefined.
+
+        It would be very possible for `xdg-desktop-portal-kde` to simply
+        use the existing infrastructure for status icons. This is effectively
+        the old StatusNotifierWatcher, the StatusNotifierHost is still external.
+        The menu translation really being the only tricky part if that changes.
+
+        GNOME and others would need its own internal interface for this.
+    -->
+
+    <!--
+        IconPreferences: This property is gathered from the host to express
+        preferences for sent icons.
+
+        It should include these defined keys:
+
+        - ``"size"`` (integer): Preferred size of icons in pixels assuming equal height and width, e.g. 24
+        - ``"dpi-scale"`` (integer): DPI scale e.g. 2. Assumed `1` if missing.
+        - ``"symbolic"`` (bool): If symbolic icons are preferred. Assumed `true` if missing.
+
+        The expected size of icons are typically 24px, 32px, or 48px.
+    -->
+    <property name="IconPreferences" type="a{sv}" access="read"/>
+
+    <!--
+        RegisterStatusIcon: Registers a new status icon.
+        @app_id: Application ID
+        @path: The path for the exported icon
+
+        It is very possible that this never results in a registered icon.
+        The user could deny its permission, a host service may not be running,
+        or there could be a delay and it appears later (when a service starts).
+  
+        Note that @app_id cannot be a different suffix than the sandboxes app id
+        in the case of sandboxed applications.
+  
+        Thus you must listen to StatusIconRegistrationChanged to know if a
+        status icon has actually been registered on the host.
+    -->
+    <method name="RegisterStatusIcon">
+      <arg type="s" name="app_id"/>
+      <arg type="o" name="path" direction="in"/>
+    </method>
+
+    <!--
+        UnregisterStatusIcon: Removes a status icon.
+        @app_id: Application ID
+        @path: The path for the exported icon
+  
+        Note that @app_id cannot be a different suffix than the sandboxes app id
+        in the case of sandboxed applications.
+    -->
+    <method name="UnregisterStatusIcon">
+      <arg type="s" name="app_id"/>
+      <arg type="o" name="path" direction="in"/>
+    </method>
+
+    <!--
+        StatusIconRegistrationChanged:
+        @app_id: App id of the application
+        @path: the path of the exported status icon
+        @registered: The current state of the status icon on the host
+
+        Send to the application when the status icon becomes registered
+        with the host or when registration is lost/removed.
+
+        This is the point where applications can make assumptions that this
+        status icon is visible and should be used.
+    -->
+    <signal name="StatusIconRegistrationChanged">
+      <arg type="s" name="app_id"/>
+      <arg type="o" name="path"/>
+      <arg type="b" name="registered"/>
+    </signal>
+
+    <!--
+        ActionInvoked:
+        @app_id: App id of the application
+        @id: the application-provided ID for the status icon
+        @action: the name of the action
+        @parameter: array which will contain the target parameter
+          for the action, if one was specified
+
+        Send to the application when a non-exported action is
+        activated.
+    -->
+    <signal name="ActionInvoked">
+      <arg type="s" name="app_id"/>
+      <arg type="s" name="id"/>
+      <arg type="s" name="action"/>
+      <arg type="av" name="parameter"/>
+    </signal>
+  </interface>
+</node>

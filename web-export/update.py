@@ -46,10 +46,14 @@ BUG_REPORT_URL = 'https://gitlab.freedesktop.org/xdg/xdg-specs/issues/new?issue[
 
 # Specifications with their own build system
 # FIXME: would be good to be able to use the same script to generate them
-SELF_BUILT = [ "idle-inhibit-spec", "secret-service", "mpris-spec" ]
+SELF_BUILT = [ "idle-inhibit-spec", "secret-service", "mpris-spec", "status-icon-spec" ]
 
 if not spawn.find_executable("xmlto"):
     print("ERROR: xmlto is not installed...")
+    sys.exit(1)
+
+if not spawn.find_executable("rst2html"):
+    print("ERROR: rst2html (python-docutils) is not installed...")
     sys.exit(1)
 
 def safe_mkdir(dir):
@@ -163,7 +167,7 @@ class SpecObject():
             self.filename = os.path.basename(full_path)
             self.dir = os.path.dirname(full_path)
 
-        if self.ext not in ['.xml', '.sgml', '.txt', '.dtd', '.html']:
+        if self.ext not in ['.xml', '.sgml', '.txt', '.dtd', '.html', '.rst']:
             raise Exception('Format \'%s\' not supported for %s' % (self.ext, self.vcs.get_url()))
 
         self.downloaded = False

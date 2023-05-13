@@ -109,6 +109,8 @@ git:xdg/sound-theme-spec:spec/sound-theme-spec.xml	HEAD							0.2	sound-theme-sp
 git:xdg/startup-notification:doc/startup-notification.txt   HEAD                0.2     startup-notification-spec
 git:xdg/startup-notification:doc/startup-notification.txt   e1d689b36635ed632cbb91cf3104f84bd0b59bfd                0.1     startup-notification-spec
 
+git:xdg/xdg-specs:status-icon/status-icon-spec.rst  	HEAD							1.0	status-icon-spec
+
 git:xdg/xdg-specs:systemtray/systemtray-spec.xml			cbe62e957475dba73d9d830dd755c76f8d3abd23		0.3	systemtray-spec
 git:xdg/xdg-specs:systemtray/systemtray-spec.xml			87fb46a8631a8b509bb1b8026b88c7059f869ffd		0.2	systemtray-spec
 git:xdg/xdg-specs:systemtray/systemtray-spec.xml			c8475bef1d1f84afcc89c710b6b5b214f11a670f		0.1	systemtray-spec

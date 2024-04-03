@@ -1023,7 +1023,7 @@
       <arg type='a{sv}' name='platform_data' direction='in'/>
     </method>
     <method name='SaveState'>
-      <arg type='s' name='session_id' direction='in'/>
+      <arg type='s' name='app_state_id' direction='in'/>
     </method>
   </interface>]]>
     </programlisting>
@@ -1048,8 +1048,9 @@
       The <literal>ActivateAction</literal> method is called when <link linkend="extra-actions">Desktop
       Actions</link> are activated.  The <literal>action-name</literal> parameter is the name of the action.
     </para>
-    <para>
-      The <literal>SaveState</literal> method is called to request that the application saves its current state so that it can be restored later via the session ID provided in platform-data.
+    <para>s
+      The <literal>SaveState</literal> method is called to request that the application saves its current state
+      so that it can be restored later via the app state ID provided in platform-data.
     </para>
     <para>
       Most methods take a <literal>platform-data</literal> argument that is used in a similar way to how
@@ -1075,8 +1076,9 @@
       <listitem>
         <para>
         <varname>app-state-id</varname>: This should be a string of the same value passed to the 
-            <literal>SaveState</literal> method. When present the application should restore the state marked by the string to the
-            best of its ability.
+            <literal>SaveState</literal> method and the <varname>APP_STATE_ID</varname> environment
+            variable as specified in this document. When present the application should restore the
+            state marked by the string to the best of its ability.
         </para>
       </listitem>
     </itemizedlist>

@@ -16,6 +16,8 @@ git:xdg/xdg-specs:basedir/basedir-spec.xml		2c096d0c74244bd573027b217be3a69335a9
 git:xdg/xdg-specs:clipboard/clipboards.txt		e7b4103d0019c6ccfe2651ba63db8cf09e19ee80	0.1	clipboards-spec
 git:xdg/xdg-specs:clipboard/clipboard-extensions.txt		791f359c0a03dd36e716a9a040a2e4ea620b4059	0.1	clipboard-extensions-spec
 
+git:xdg/xdg-specs:cursor/cursors.txt HEAD 1.0 cursors-spec
+
 git:dbus/dbus:doc/introspect.dtd				7652304bff969afb3969603149bb385efe861fe8		1.0	dbus
 
 git:xdg/xdg-specs:desktop-entry/desktop-entry-spec.xml          HEAD          1.5     desktop-entry-spec

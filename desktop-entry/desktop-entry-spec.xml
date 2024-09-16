@@ -5,8 +5,8 @@
   <articleinfo>
     <title>Desktop Entry Specification</title>
     <!-- When bumping the version, update web-export/specs.idx as well -->
-    <releaseinfo>Version 1.5</releaseinfo>
-    <pubdate>2020-04-27</pubdate>
+    <releaseinfo>Version 1.6</releaseinfo>
+    <pubdate>2024-09-15</pubdate>
     <authorgroup>
       <author>
 	<firstname>Preston</firstname>
@@ -659,6 +659,17 @@
 	    <entry>NO</entry>
             <entry>1</entry>
 	  </row>
+      <row>
+        <entry id="key-terminalexecutearguments"><varname>TerminalExecuteArguments</varname></entry>
+        <entry>
+              If set, this entry indicates that the application is a terminal emulator and supports executing a
+              command line within the terminal by appending the specified argument(s) and the command line to the
+              command line specified in <varname>Exec</varname>.
+        </entry>
+        <entry>string(s)</entry>
+        <entry>NO</entry>
+        <entry>1</entry>
+      </row>
 	  <row>
 	    <entry id="key-path"><varname>Path</varname></entry>
 	    <entry>
@@ -1695,6 +1706,12 @@ Icon=fooview-new
   </appendix>
   <appendix>
     <title>Changes to this Specification</title>
+    <section>
+        <title>Changes from version 1.5 to 1.6</title>
+        <para>
+            Add TerminalExecuteArguments key.
+        </para>
+    </section>
     <section>
         <title>Changes from version 1.4 to 1.5</title>
         <para>

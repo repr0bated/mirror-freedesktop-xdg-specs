@@ -448,6 +448,19 @@
     </thead>
     <tbody valign="top">
      <row>
+      <entry><literal>"alarm.ringing"</literal></entry>
+      <entry>
+	An alarm clock is ringing.
+      </entry>
+     </row>
+     <row>
+      <entry><literal>"browser.web-notification"</literal></entry>
+      <entry>
+	A website sent a notification via the
+	<ulink url="https://developer.mozilla.org/en-US/docs/Web/API/Notifications_API">notification API</ulink>
+      </entry>
+     </row>
+     <row>
       <entry><literal>"call"</literal></entry>
       <entry>
 	A generic audio or video call notification that doesn't fit into
@@ -467,10 +480,40 @@
       </entry>
      </row>
      <row>
+      <entry><literal>"call.ongoing"</literal></entry>
+      <entry>
+	An audio or video call is ongoing.
+      </entry>
+     </row>
+     <row>
       <entry><literal>"call.unanswered"</literal></entry>
       <entry>
 	An incoming audio or video call was not answered.
       </entry>
+     </row>
+     <row>
+      <entry><literal>"cellbroadcast"</literal></entry>
+      <entry>A cellbroadcast message was received.</entry>
+     </row>
+     <row>
+      <entry><literal>"cellbroadcast.amber-alert"</literal></entry>
+      <entry>A cell broadcast message indicating an amber alert was received.</entry>
+     </row>
+     <row>
+      <entry><literal>"cellbroadcast.danger.extreme"</literal></entry>
+      <entry>A cell broadcast message indicating extreme danger was received.</entry>
+     </row>
+     <row>
+      <entry><literal>"cellbroadcast.danger.severe"</literal></entry>
+      <entry>A cell broadcast message indicating severe danger was received.</entry>
+     </row>
+     <row>
+      <entry><literal>"cellbroadcast.danger.presidential"</literal></entry>
+      <entry>A cell broadcast message indicating a nationwide or presidential warning CBS was received.</entry>
+     </row>
+     <row>
+      <entry><literal>"cellbroadcast.test"</literal></entry>
+      <entry>A cell broadcast message indicating a test of the CBS was received.</entry>
      </row>
      <row>
       <entry><literal>"device"</literal></entry>
@@ -552,6 +595,10 @@
       </entry>
      </row>
      <row>
+      <entry><literal>"os.battery.low"</literal></entry>
+      <entry>The system is low on battery.</entry>
+     </row>
+     <row>
       <entry><literal>"presence"</literal></entry>
       <entry>
        A generic presence change notification that doesn't fit into
@@ -580,6 +627,10 @@
      <row>
       <entry><literal>"transfer.error"</literal></entry>
       <entry>A file transfer or download error.</entry>
+     </row>
+     <row>
+      <entry><literal>"weather.warning.extreme"</literal></entry>
+      <entry>An extreme weather warning.</entry>
      </row>
     </tbody>
    </tgroup>

@@ -5,8 +5,8 @@
 <article id="index" lang="en">
   <articleinfo>
     <title>Thumbnail Managing Standard</title>
-    <releaseinfo>Version 0.8.0</releaseinfo>
-    <pubdate>May 2012</pubdate>
+    <releaseinfo>Version 0.10.0</releaseinfo>
+    <pubdate>May 2025</pubdate>
     <authorgroup>
       <author>
 	<firstname>Jens</firstname>
@@ -32,6 +32,14 @@
   <sect1 id="history">
     <title>History</title>
     <itemizedlist>
+    <listitem>
+      <para>May 2025, Version 0.10.0</para>
+      <itemizedlist>
+        <listitem>
+          <para>Added the Thumbnailers section, specifying the .thumbnailer-file configuration format and its usage.</para>
+        </listitem>
+      </itemizedlist>
+    </listitem>
     <listitem><para>December 2020, Version 0.9.0</para>
       <itemizedlist>
       <listitem><para>Added x-large and xx-large thumbnail sizes</para></listitem>
@@ -599,6 +607,186 @@ $XDG_CACHE_HOME/thumbnails/fail/</programlisting>
     </sect2>
     </sect1>
 
+
+
+    <sect1>
+      <title>Thumbnailers</title>
+      <para>
+        If an application needs to create thumbnails, an appropriate binary
+        to create a thumbnail for a given MIME type can be selected via
+        lookup from thumbnailer configuration files. The application can
+        then execute the binary according to the specification below to
+        generate a thumbnail. For that, the information about the file for
+        which a thumbnail should be created (input file), as well as a path
+        to which the thumbnail should be written (output file), is passed to
+        the binary (thumbnailer) by the application that wants to create the
+        thumbnail (client application).
+      </para>
+      <sect2>
+        <title>Configuration file naming</title>
+        <para> Files that specify a thumbnailer configurations must have the <prompt>.thumbnailer</prompt> extension. The configuration files should have a name that is unique enough, such that it avoids conflicts with other software that also installs thumbnailer configurations. </para>
+        <para> A thumbnailer configuration must be installed into one of the thumbnailer configuration directories. The thumbnailer configuration directories consist of all the <prompt>thumbnailers</prompt> subdirectories of either the <prompt>$XDG_DATA_DIRS</prompt> components or the respective defaults according to the <ulink url="https://specifications.freedesktop.org/basedir-spec/latest/">XDG
+            Base Directory Specification</ulink>. </para>
+      </sect2>
+      <sect2>
+        <title>Configuration prioritization</title>
+        <para> The priority of a configuration is determined by the position of the <prompt>$XDG_DATA_DIRS</prompt> component first, where earlier elements have a higher priority. Inside the same <prompt>$XDG_DATA_DIRS</prompt> component, the ordering is determined by the binary ordering of the filename, where lower byte values have a higher priority. </para>
+      </sect2>
+      <sect2>
+        <title>Configuration file format</title>
+        <para> The following definition is based on the <ulink url="https://specifications.freedesktop.org/desktop-entry-spec/1.5/basic-format.html">"Basic
+            format of the file"</ulink>" and <ulink url="https://specifications.freedesktop.org/desktop-entry-spec/1.5/value-types.html">"Possible
+            value types"</ulink> definitions of the <ulink url="https://specifications.freedesktop.org/desktop-entry-spec/1.5/">XDG Desktop Entry Specification 1.5.</ulink></para>
+        <para>
+          A thumbnailer configuration must contain a
+        </para>
+        <programlisting>
+[Thumbnailer Entry]
+</programlisting>
+        <para> group header. This group must contain entries with the <prompt>Exec</prompt> and <prompt>MimeType</prompt> keys. Thumbnailer configurations that are not fulfilling these requirements should be ignored or only trigger a warning and not inhibit the processing of further thumbnailer configuration files. Possible entries for the group are listed in the table below. </para>
+        <informaltable>
+          <tgroup cols="4">
+            <colspec colwidth="25*" align="left" />
+            <colspec colwidth="25*" align="left" />
+            <colspec colwidth="25*" align="left" />
+            <colspec colwidth="25*" align="left" />
+            <thead>
+              <row>
+                <entry>
+                  Key
+                </entry>
+                <entry>
+                  Description
+                </entry>
+                <entry>
+                  Value Type
+                </entry>
+                <entry>
+                  Required
+                </entry>
+              </row>
+            </thead>
+            <tbody>
+              <row>
+                <entry>
+                  <prompt>TryExec</prompt>
+                </entry>
+                <entry> Path to an executable file on disk used to determine if the program is actually installed. If the path is not an absolute path, the file is looked up in the <prompt>$PATH</prompt> environment variable. If the file is not present or if it is not executable, the thumbnailer configuration must be ignored. In this case, if valid thumbnailer configurations for the specified mime-types exist, these must be used instead. </entry>
+                <entry>
+                  string
+                </entry>
+                <entry>
+                  No
+                </entry>
+              </row>
+              <row>
+                <entry>
+                  <prompt>Exec</prompt>
+                </entry>
+                <entry> Path to an executable file with arguments executed to generate thumbnails. If the path is not an absolute path, the file is looked up in the <prompt>$PATH</prompt> environment variable. The following placeholders can be used in the arguments. <prompt>%u</prompt>: URI of the input file. <prompt>%i</prompt> Path of the input file. <prompt>%o</prompt>: Path of the output file. <prompt>%s</prompt>: The maximum desired size of the thumbnail image (in pixels). <prompt>%m</prompt>: The mime type of the original input file. <prompt>%%</prompt>: A literal percent character. </entry>
+                <entry>
+                  string
+                </entry>
+                <entry>
+                  Yes
+                </entry>
+              </row>
+              <row>
+                <entry>
+                  <prompt>MimeType</prompt>
+                </entry>
+                <entry>
+                  List of mime-types the thumbnailer supports generating
+                  thumbnails for.
+                </entry>
+                <entry>
+                  string(s)
+                </entry>
+                <entry>
+                  Yes
+                </entry>
+              </row>
+            </tbody>
+          </tgroup>
+        </informaltable>
+        <para>
+          Unknown group headers and keys should be ignored to allow for
+          future extensions of the configuration format.
+        </para>
+        <example>
+          <title>Thumbnailer configuration without absolute paths</title>
+<programlisting>
+[Thumbnailer Entry]
+TryExec=evince-thumbnailer
+Exec=evince-thumbnailer -s %s %u %o
+MimeType=image/vnd.djvu;application/pdf;
+</programlisting>
+        </example>
+        <example>
+          <title>Thumbnailer configuration with absolute paths</title>
+<programlisting>
+[Thumbnailer Entry]
+TryExec=/usr/share/bin/glycin-thumbnailer
+Exec=/usr/share/bin/glycin-thumbnailer --input %u --output %o --size %s
+MimeType=image/jpeg;image/png;image/gif;image/webp;
+</programlisting>
+        </example>
+        <example>
+          <title>Configuration that extends an existing thumbnailer</title>
+            <para> Consider we have a library called <prompt>libjxl-gdk-pixbuf</prompt> that extends the <prompt>gdk-pixbuf</prompt> library with the capability to load files with the MIME type <prompt>image/jxl</prompt>. There also exists a <prompt>gdk-pixbuf-thumbnailer</prompt> thumbnailer that uses the <prompt>gdk-pixbuf</prompt> library to create thumbnails for different MIME types. The <prompt>libjxl-gdk-pixbuf</prompt> library can include a thumbnailer configuration that uses the <prompt>gdk-pixbuf-thumbnailer</prompt> binary without knowing if it installed on the system. If the <prompt>gdk-pixbuf-thumbnailer</prompt> binary is not installed, the configuration will be ignored due to the <prompt>TryExec</prompt> entry. If other valid configurations for the MIME type <prompt>image/jxl</prompt> exist, they provide a thumbnailer instead. </para>
+<programlisting>
+[Thumbnailer Entry]
+TryExec=/usr/bin/gdk-pixbuf-thumbnailer
+Exec=/usr/bin/gdk-pixbuf-thumbnailer -s %s %u %o
+MimeType=image/jxl;
+</programlisting>
+        </example>
+      </sect2>
+      <sect2 id="execution">
+        <title>Thumbnailer execution</title>
+        <para>
+          To create a thumbnail, the client application must first read and
+          parse the thumbnailer configurations from the thumbnailer
+          configuration directories, as described above. The scan for
+          configuration files can be terminated early if a valid
+          configuration file for the required MIME type has been found, and
+          it is guaranteed that it is the configuration file with the
+          highest priority. The results of these operations can be cached.
+        </para>
+        <para>To execute the thumbnailer, the arguments in the value of the <prompt>Exec</prompt> entry must be replaced in accordance with the placeholders specified in the table above. All specified placeholders must be supported.</para>
+        <para>Before using a thumbnailer, the client application can copy the file to a different location and change the filename while preserving the last dot and the following characters. The MIME type for lookups based on the <prompt>MimeType</prompt> entry, as well as the content for the <prompt>%m</prompt> placeholder, must always be determined considering the original filename and path.</para>
+        <para>The output file must be a writable location. Usually, the thumbnail should be shared with other client applications by using the <link linkend="directory">Thumbnail Directory</link> and following the <link linkend="thumbsave">Thumbnail Saving</link> section.</para>
+        <para>
+          Client application should execute thumbnailers in a limited
+          sandbox environment for security reasons. Potential limitations
+          could include: No access to home directories, no write access
+          except for the output file, no access to devices, and no access to
+          networks.
+        </para>
+      </sect2>
+    <sect2>
+      <title>Thumbnailer design</title>
+      <para>
+        Thumbnailers must take a parameter for the input file and try to generate a thumbnail for this file as described in the <link linkend="creation">Thumbnail Creation</link> section. The thumbnailer must take a size parameter that determines in which size the thumbnail must be generated. The aspect ratio must be preserved as described in the <link linkend="thumbsize">Thumbnail Size</link> section. The thumbnailer must take a parameter for the path of the output file. If a thumbnail is generated, it must be written to this path.
+      </para>
+      <note>
+        <para>Thumbnailer might be executed inside a sandbox environment as described in the <link linkend="execution">Thumbnailer execution</link> section. Thumbnailers should be designed with these potential limitations in mind.</para>
+      </note>
+    </sect2>
+      <sect2>
+        <title>Detecting configuration changes</title>
+        <para>
+          If a client application that uses thumbnailer configurations,
+          caches configuration information, the client application should
+          monitor the thumbnailer configuration directories for file
+          additions, removals, and changes. If changes are detected, the
+          cache should be updated accordingly.
+        </para>
+      </sect2>
+    </sect1>
+
+
+
     <sect1 id="modifications"><title>Detect Modifications</title>
 
 
@@ -875,6 +1063,16 @@ if ((!thumb.isShared && !isSet(thumb.MTime)) ||
   <listitem>
   <para>MD5 hash algorithm: <ulink
   url="https://www.ietf.org/rfc/rfc1321.txt">https://www.ietf.org/rfc/rfc1321.txt</ulink>
+  </para>
+  </listitem>
+  <listitem>
+  <para>XDG Desktop Entry Specification 1.5: <ulink
+  url="https://specifications.freedesktop.org/desktop-entry-spec/1.5/">https://specifications.freedesktop.org/desktop-entry-spec/1.5/</ulink>
+  </para>
+  </listitem>
+  <listitem>
+  <para>Original specification of <prompt>.thumbnailer</prompt>-files: <ulink
+  url="https://gitlab.gnome.org/GNOME/gnome-desktop/-/blob/9427ef74f215b083c895dc1b37f11ba03aa50e19/libgnome-desktop/gnome-desktop-thumbnail.c">https://gitlab.gnome.org/GNOME/gnome-desktop/</ulink>
   </para>
   </listitem>
   </itemizedlist>

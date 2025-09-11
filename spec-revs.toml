@@ -528,6 +528,15 @@ gitrev = "c8475bef1d1f84afcc89c710b6b5b214f11a670f"
 
 
 #
+# Terminal Intent
+#
+
+[[terminal-intent]]
+version = "0.1"
+gitrev = "HEAD"
+
+
+#
 # Thumbnail Spec
 #
 

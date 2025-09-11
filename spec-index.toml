@@ -221,6 +221,12 @@ location = "systemtray/systemtray-spec.xml"
 aliases = ['systemtray-spec']
 labels = ['X11']
 
+[terminal-intent]
+gitweb = "https://gitlab.freedesktop.org/xdg/xdg-specs"
+local = true
+single_page = true
+draft = true
+
 [thumbnail]
 gitweb = "https://gitlab.freedesktop.org/xdg/xdg-specs"
 local = true

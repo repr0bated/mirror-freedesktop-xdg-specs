@@ -74,6 +74,15 @@ gitrev = "6fd1509ba3677ac434176882fbf1ca5d7603651e"
 
 
 #
+# Deeplink Intent
+#
+
+[[deeplink-intent]]
+version = "latest"
+gitrev = "HEAD"
+
+
+#
 # Desktop Entry
 #
 

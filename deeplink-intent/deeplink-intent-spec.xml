@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE article PUBLIC
+  "-//OASIS//DTD DocBook XML 5.0//EN"
+  "http://docbook.org/xml/5.0/dtd/docbook.dtd">
+<article
+  xmlns="http://docbook.org/ns/docbook" version="5.0"
+  xmlns:xlink="http://www.w3.org/1999/xlink">
+
+  <info>
+    <title>Deeplink Intent</title>
+    <releaseinfo>0.1 (DRAFT)</releaseinfo>
+    <pubdate>2025-09-23</pubdate>
+    <authorgroup>
+      <author>
+        <personname>
+          <firstname>Sebastian</firstname>
+          <surname>Wick</surname>
+        </personname>
+        <affiliation>
+          <address>
+            <email>swick@gnome.org</email>
+          </address>
+        </affiliation>
+      </author>
+    </authorgroup>
+  </info>
+
+  <section xml:id="about">
+    <title>About</title>
+    <para>
+      When deciding which application to open for a specific URI, applications would announce the schemes,
+      and mime types they support via the
+      <link xlink:href="http://www.freedesktop.org/wiki/Specifications/desktop-entry-spec/">
+      Desktop Entry specification</link>. This specification allows applications
+      announce that they are capable of opening http and https URIs with
+      specific hosts and path matching a pattern. It works together with the
+      <link xlink:href="http://specifications.freedesktop.org/intent-apps/latest">
+      intent-apps specification</link> to let users change the priority of
+      applications.
+    </para>
+  </section>
+  <section xml:id="specification">
+    <title>Specification</title>
+    <para>
+      Applications implementing the Deeplink Intent must indicate support for
+      it by adding the string <literal>org.freedesktop.handler.Deeplink1</literal>
+      to the <literal>Implements</literal> key in the desktop entry.
+    </para>
+    <para>
+      The app must be DBusActivatable, and the app's desktop file must be named
+      using the D-Bus "reverse DNS" convention.
+    </para>
+    <para>
+      The application should add the group
+      <literal>org.freedesktop.handler.Deeplink1</literal> to its desktop file.
+      The <literal>Supports</literal> key in that group should list all
+      host names, that it handles deeplinks to (see the
+      <link xlink:href="https://specifications.freedesktop.org/intent-apps/latest">intents-app</link>
+      spec).
+      The group should also contain a key for every host name listed in the
+      <literal>Supports</literal> key, where the value is a list of patterns
+      which match the paths that the application supports deeplinks to.
+      The patterns can contain * and ? wildcards: * matches an arbitrary,
+      possibly empty, string, ? matches an arbitrary character.
+    </para>
+    <para>
+      When an URI is being opened and deeplinking should be accounted for, the
+      algorithm from the
+      <link xlink:href="https://specifications.freedesktop.org/intent-apps/latest">intents-app</link>
+      spec should be used to select the application to handle the URI, where
+      scope is the host name of the URI to open. A valid association exists
+      only, if the path of the URI matches any of the patterns specified for
+      the host name.
+    </para>
+    <para>
+      It is recommended to first find an application based on this deeplinking
+      intent, and if none was found, fall back to other approaches of finding
+      an application to handle the URI, such as scheme handlers or mime type
+      associations.
+    </para>
+  </section>
+
+  <section xml:id="example-usage">
+    <title>Example Usage</title>
+    <para>
+      Given a hypothetical application
+    </para>
+    <programlisting>
+<![CDATA[[Desktop Entry]
+Version=1.0
+Type=Application
+Name=SuperApp
+Comment=The best app available!
+Exec=xdg-super-app
+Icon=org.freedesktop.SuperApp
+Implements=org.freedesktop.handler.Deeplink1
+
+[org.freedesktop.handler.Deeplink1]
+Supports=example.org;extensions.gnome.org
+example.org=/login;/test/a?a
+extensions.gnome.org=/extension/*/*/install;/extension/*/*/uninstall]]></programlisting>
+    <para>
+      It would handle the URIs <literal>http://example.org/login</literal>,
+      <literal>https://example.org/test/aba</literal>,
+      <literal>https://example.org/test/aaa</literal>,
+      <literal>https://example.org/test/aba</literal>,
+      <literal>http://extensions.gnome.org/extension/123456/BestExtension/install</literal>,
+      <literal>http://extensions.gnome.org/extension/123456/BestExtension/uninstall</literal>,
+      etc.
+    </para>
+    <para>
+      Given a hypothetical <filename>intentapps.list</filename>
+    </para>
+    <programlisting>
+[Default Applications]
+org.freedesktop.handler.Deeplink1=org.freedesktop.SuperApp;org.freedesktop.BoringApp
+
+[org.freedesktop.handler.Deeplink1]
+example.org=org.freedesktop.BoringApp;org.freedesktop.SuperApp</programlisting>
+    <para>
+      opening the URI <literal>https://example.org/test/aba</literal> the
+      system would first check if <literal>org.freedesktop.BoringApp</literal>
+      contains the group <literal>org.freedesktop.handler.Deeplink1</literal>,
+      with the key <literal>example.org</literal> and if any pattern in that
+      key matches <literal>/test/aba</literal>. If that is not the case, the
+      system would move on to <literal>org.freedesktop.SuperApp</literal>, and
+      so on, until either a matching application is found, or not.
+    </para>
+  </section>
+
+</article>

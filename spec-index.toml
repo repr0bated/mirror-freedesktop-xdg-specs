@@ -34,6 +34,11 @@ gitweb = "https://gitlab.freedesktop.org/dbus/dbus"
 externally_managed = true
 docs_url="https://dbus.freedesktop.org/doc/dbus-specification.html"
 
+[deeplink-intent]
+gitweb = "https://gitlab.freedesktop.org/xdg/xdg-specs"
+local = true
+single_page = true
+
 [desktop-entry]
 gitweb = "https://gitlab.freedesktop.org/xdg/xdg-specs"
 local = true

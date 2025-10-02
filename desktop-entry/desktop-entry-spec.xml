@@ -579,6 +579,19 @@
             <entry>1-3</entry>
 	  </row>
 	  <row>
+	    <entry id="key-desktopnames"><varname>DesktopNames</varname></entry>
+	    <entry>
+	      A semicolon delimited list of strings identifying the desktop
+	      environment in a session desktop entry. This is read by a login manager
+	      and is used to populate <envar>$XDG_CURRENT_DESKTOP</envar> for
+	      <varname>OnlyShowIn</varname> and <varname>NotShowIn</varname>.
+	      Note that the environment variable is colon delimited.
+	    </entry>
+	    <entry>string(s)</entry>
+	    <entry>NO</entry>
+            <entry>1</entry>
+	  </row>
+	  <row>
 	    <entry id="key-onlyshowin"><varname>OnlyShowIn</varname>, <varname>NotShowIn</varname></entry>
 	    <entry>
               <para>
@@ -600,18 +613,6 @@
                 If an entry is found in <varname>NotShowIn</varname> then the
                 desktop file is not shown.  If none of the strings match then
                 the default action is taken (as above).
-              </para>
-
-              <para>
-                <envar>$XDG_CURRENT_DESKTOP</envar> should have been set by the login manager, according to the
-                value of the <varname>DesktopNames</varname> found in the session file.  The entry in the
-                session file has multiple values separated in the usual way: with a semicolon.
-              </para>
-
-              <para>
-                The same desktop name may not appear in both
-                <varname>OnlyShowIn</varname> and <varname>NotShowIn</varname> of
-                a group.
               </para>
 	    </entry>
 	    <entry>string(s)</entry>

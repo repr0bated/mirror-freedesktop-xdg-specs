@@ -242,6 +242,9 @@
 
 			<para>More than one session may opened by a client application, although this is
 			not normally necessary.</para>
+
+			<para>On the client side, a session should be treated as thread-local and not be shared among multiple threads.
+			This allows all the operations on the session to be processed in order on the server side.</para>
 		</chapter>
 
 		<chapter xml:id='transfer-secrets'>
@@ -308,6 +311,59 @@
 			</section>
 
 			<section>
+				<title>Algorithm: external</title>
+
+				<segmentedlist>
+					<?dbhtml list-presentation="list"?>
+					<segtitle>Session algorithm</segtitle>
+					<segtitle><link linkend='org.freedesktop.Secret.Service.OpenSession'>
+					Session input</link></segtitle>
+					<segtitle><link linkend='org.freedesktop.Secret.Service.OpenSession'>
+					Session output</link></segtitle>
+					<segtitle><link linkend='type-Secret'>
+					<classname>Secret</classname> parameter</link></segtitle>
+					<seglistitem>
+						<!-- TODO: literal? -->
+						<seg><emphasis>external</emphasis></seg>
+						<seg>Indices of client supplied Unix file descriptors where secrets are read and written (DBus type '(hh)')</seg>
+						<seg>empty string</seg>
+						<seg>empty string</seg>
+					</seglistitem>
+				</segmentedlist>
+
+				<para>
+				    The external algorithm utilizes a pre-opened Unix file descriptor to exchange secrets.
+				    This way the service and client can securely transfer the secrets without imposing encryption.
+				    It is strongly recommended that a service implementing this API support the <emphasis>external</emphasis> algorithm.
+				</para>
+
+				<para>
+				    Before opening the session, the client needs to prepare a pair of file descriptors used for communicating with the server.
+				    Such pairs are typically created using the <literal>pipe</literal> or <literal>socketpair</literal> system calls.
+				</para>
+
+				<para>
+				    When the <link linkend='org.freedesktop.Secret.Item.SetSecret'><function>SetSecret()</function></link> is called,
+				    the server reads a secret value from the <emphasis>read</emphasis> file descriptor in the following format:
+				    <simplelist>
+				      <member>length: 4-byte length of the secret value</member>
+				      <member>secret: secret value in the <emphasis>length</emphasis> bytes</member>
+				    </simplelist>
+				    The byte order of the length field is determined through the DBus message header.
+				</para>
+
+				<para>
+				    Conversely, when the <link linkend='org.freedesktop.Secret.Item.GetSecret'><function>GetSecret()</function></link> is called,
+				    the server writes any secret to the <emphasis>write</emphasis> file descriptor in the same format.
+				</para>
+
+				<para>
+				    The file descriptors on the server will remain open until the client calls the
+				    <link linkend='org.freedesktop.Secret.Session.Close'><function>Close()</function></link> or it disconnects.
+				</para>
+			</section>
+
+			<section>
 				<title>Algorithm: plain</title>
 
 				<segmentedlist>
@@ -330,8 +386,9 @@
 
 				<para>The plain algorithm does no encryption whatsoever.</para>
 
-				<para>It is strongly recommended that a service implementing this API support
-				the <emphasis>plain</emphasis> algorithm.</para>
+				<para>While the <emphasis>plain</emphasis> algorithm does not provide any protection on
+				the exchanged secrets, it is recommended that a service implementing this API support
+				this algorithm for compatibility reasons.</para>
 			</section>
 
 			<section>
@@ -367,6 +424,9 @@
 				<para>The public keys are transferred as an array of bytes representing an
 				unsigned integer of arbitrary size, most-significant byte first (e.g., the
 				integer 32768 is represented as the 2-byte string 0x80 0x00)</para>
+
+				<para>This algorithm is deprecated and the new applications are recommended to use
+				the <emphasis>external</emphasis> algorithm instead.</para>
 			</section>
 
 		</chapter>

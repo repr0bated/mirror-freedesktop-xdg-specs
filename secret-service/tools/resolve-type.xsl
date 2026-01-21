@@ -67,6 +67,7 @@
             <xsl:when test="$type='d'">Double</xsl:when>
             <xsl:when test="$type='g'">Signature</xsl:when>
             <xsl:when test="$type='v'">Variant</xsl:when>
+            <xsl:when test="$type='h'">UnixFD</xsl:when>
             <xsl:when test="starts-with($type, 'a{')">
                 Dict&lt;
                 <xsl:call-template name="DBusType">

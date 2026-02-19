@@ -1,0 +1,203 @@
+@ducktype/1.0
+@namespace xi http://www.w3.org/2001/XInclude
+
+@define desktop_entry_spec https://specifications.freedesktop.org/desktop-entry-spec/desktop-entry-spec-latest.html
+@define intent_app_spec https://specifications.freedesktop.org/intent-app/intent-app-latest.html
+
+= Terminal Intent
+
+@link[seealso >>$desktop_entry_spec;]
+  @title Desktop Entry Specification
+@link[seealso >>$intent_app_spec;]
+  @title Preference Order for Applications Implementing the Same Intent
+@link[seealso >>https://dbus.freedesktop.org/doc/dbus-specification.html]
+  @title D-Bus Specification
+
+@credit[type="author copyright"]
+  @name Zander Brown
+  @email zbrown@gnome.org
+  @years 2021-2022
+@credit[type="collaborator"]
+  @name David Faure
+  @email faure@kde.org
+  @years 2021-2022
+@credit[type="collaborator"]
+  @name Thayne McCombs
+@credit[type="publisher"]
+  @name $link[href=https://specifications.freedesktop.org/](freedesktop.org)
+@desc System for launching terminal apps
+@revision[date=2021-05-11 status=draft]
+@revision[date=2021-07-20 status=draft]
+  [desc]
+    $code(exec) is $code(aay)
+@revision[date=2022-03-29 status=draft]
+  [desc]
+    Cleaned up language, mention $code(activation-token)
+
+[note .tip .sidebar]
+  Selecting an implementation is defined by the Intent App specification.
+
+  For general documentation on Intents, see the
+  $link[>>$intent_app_spec;](Intent App) and
+  $link[>>$desktop_entry_spec;](Desktop Entry) specifications
+
+
+Non-graphical applications (‘termapps’) must be launched in a terminal
+emulator.
+
+This specification aims to provide a common interface for launching
+commands, including termapps, environments can use rather than hard coding
+specific emulators
+
+TODO: Better into
+
+
+
+== Terminal1
+   [id=interface]
+
+[listing]
+  [title]
+    org.freedesktop.Terminal1
+  [desc]
+    The D-Bus interface
+
+  [code mime="application/xml"]
+  $xi:include[href="org.freedesktop.Terminal1.xml" parse="text"]
+
+=== LaunchCommand
+    [id=launch-command]
+
+Launch a terminal with a given command
+
+As paths may contain non-UTF-8 data parameters use null-terminated $code(ay)
+rather than $code(s). Implementations should take care when handling these
+bytestrings.
+
+[table]
+  [tr]
+    - Parameter
+    - Type
+    - Description
+  [tr]
+    * $code(exec)
+    * $code(aay)
+    * Argument vector ($code(execve(2))-style), or zero length
+
+      If the vector has zero length, a regular shell session should be launched instead.
+
+      [note]
+        When launching a $link[>>$desktop_entry_spec;](Desktop Entry) the expanded
+        $link[>>$desktop_entry_spec;#exec-variables]($code(Exec)) should be used
+  [tr]
+    * $code(working_directory)
+    * $code(ay)
+    * Specifies the directory $code(exec) should be launched in
+
+      If the bytestring has zero length, implementations should use $code($HOME)
+      or equivalent instead.
+
+      [note]
+        When launching a $link[>>$desktop_entry_spec;](Desktop Entry) the value of
+        $code(Path) should be used (if present)
+  [tr]
+    * $code(desktop_entry)
+    * $code(ay)
+    * The full path to the $link[>>$desktop_entry_spec;](Desktop Entry) for
+      $code(exec), or zero length when not applicable
+
+      Implementations may use this for things such as window title, though such
+      behaviour is optional.
+
+      Users should pass this when lunching termapp whenever possible
+  [tr]
+    * $code(env)
+    * $code(aay)
+    * Environment list ($code(execve(2))-style), or zero length
+
+      These $code("key=value") values should modify (rather than substitute)
+      the environment an implementation would otherwise use when invoking
+      $code(exec)
+  [tr]
+    * $code(options)
+    * $code(a{sv})
+    * Additional options
+
+      Implementations should try to implement as many of these options as
+      possible
+
+      [table]
+        [tr]
+          - Option
+          - Type
+          - Description
+        [tr]
+          * $code(keep-terminal-open)
+          * $code(b)
+          * Terminal should be held open after $code(exec) exists so a user
+            can inspect the output
+
+      [note .important]
+        $code(options) may be expanded in future, unrecognised options should
+        simply be ignored
+  [tr]
+    * $code(platform_data)
+    * $code(a{sv})
+    * Meta information such as $code(desktop-startup-id) or $code(activation-token)
+
+      See $code($link[>>$desktop_entry_spec;#dbus](org.freedesktop.Application))
+
+== Example Usage
+
+Given a hypothetical text-based editor
+
+[listing]
+  [title]
+    org.freedesktop.Editor.desktop
+  [desc]
+    A terminal text editor
+  [code mime="text/x-desktop"]
+    [[[
+    [Desktop Entry]
+    Version=1.0
+    Type=Application
+    Terminal=true
+    Name=Editor
+    Comment=A terminal text editor
+    Exec=xdg-editor %f
+    Path=/opt/xdg/editor
+    Icon=org.freedesktop.DuperEditor
+    MimeType=text/plain
+    ]]]
+
+And a chosen terminal emulator
+
+[listing]
+  [title]
+    org.freedesktop.SuperTerm.desktop
+  [desc]
+    A terminal emulator providing Terminal1
+  [code mime="text/x-desktop"]
+    [[[
+    [Desktop Entry]
+    Version=1.0
+    Type=Application
+    Name=SuperTerm
+    Comment=The best terminal available!
+    Exec=xdg-super-term
+    Icon=org.freedesktop.SuperTerm
+    Implements=org.freedesktop.Terminal1
+    ]]]
+
+A file “sweden.txt” would be opened in Editor (via SuperTerm) with a call
+resembling
+
+[code]
+  Name: org.freedesktop.SuperTerm
+  Path: /org/freedesktop/SuperTerm
+  org.freedesktop.Terminal1.LaunchCommand(b'xdg-editor /path/to/sweden.txt',
+                                          b'/opt/xdg/editor',
+                                          b'/usr/share/applications/org.freedesktop.Editor.desktop',
+                                          [],
+                                          {},
+                                          {'desktop-startup-id': 'token'})

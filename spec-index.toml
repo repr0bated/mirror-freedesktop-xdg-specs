@@ -99,6 +99,11 @@ location = "idle-inhibit/specification.xml"
 project_root="idle-inhibit"
 aliases = ['idle-inhibit-spec']
 
+[intent-apps]
+gitweb = "https://gitlab.freedesktop.org/xdg/xdg-specs"
+local = true
+single_page = true
+
 [menu]
 gitweb = "https://gitlab.freedesktop.org/xdg/xdg-specs"
 local = true

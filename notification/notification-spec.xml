@@ -586,6 +586,74 @@
   </table>
  </sect1>
 
+ <sect1 id="sensitivity-levels" xreflabel="Sensitivity Levels">
+  <title>Sensitivity Levels</title>
+  <para>
+   Notifications can have a sensitivity associated with them. This
+   defines how (security or privacy) sensitive the information contained
+   in the notification is. It allows the notification server to determine
+   if the notification should be displayed on the lock screen and which
+   level of detail to use.
+  </para>
+  <para>Sensitivity levels are defined as follows:</para>
+  <table>
+   <title>Sensitivity Levels</title>
+   <tgroup cols="2">
+    <thead>
+     <row>
+      <entry>Type</entry>
+      <entry>Description</entry>
+     </row>
+    </thead>
+    <tbody valign="top">
+     <row>
+      <entry>0</entry>
+      <entry><literal>public</literal></entry>
+     </row>
+     <row>
+      <entry>1</entry>
+      <entry><literal>private</literal></entry>
+     </row>
+     <row>
+      <entry>2</entry>
+      <entry><literal>secret</literal></entry>
+     </row>
+    </tbody>
+   </tgroup>
+  </table>
+  <para>
+    It's up to the notification server and user configuration what
+    level of detail are displayed on the lockscreen however a notification
+    server should never display the content of sensitivity
+    <literal>secret</literal> there. The recommended defaults are:
+    <itemizedlist>
+      <listitem><para><literal>public</literal>: Display notification title and body</para> </listitem>
+      <listitem><para><literal>private</literal>: Display notification title</para></listitem>
+      <listitem><para><literal>secret</literal>: Don't display the notification, just
+      inidicate to the user that there is a new notification</para></listitem>
+    </itemizedlist>
+  </para>
+  <para>
+    If a notification doesn't contain a sensitivity hint the notification server
+    should assume sensitivity <literal>private</literal>.
+  </para>
+  <para>
+    The notification server might also use the sensitivity information
+    to improve privacy besides the lock screen e.g. by hididing the
+    content of notification banners in public places when the sensitivity is
+    <literal>private</literal> or <literal>secret</literal>.
+  </para>
+  <para>
+    Developers must use their own judgement when deciding the sensitivity of a
+    notification. Typically, if the majority of programs are using the same
+    level of sensitivity for a specific type of notification, other
+    applications should follow them. Messages containing personal
+    information like phone numbers in the notification body should use
+    sensitivity <literal>private</literal>. Sensitivity
+    <literal>secret</literal> should be used sparsely.
+  </para>
+ </sect1>
+
  <sect1 id="urgency-levels" xreflabel="Urgency Levels">
   <title>Urgency Levels</title>
   <para>
@@ -771,6 +839,14 @@
        useful when the server has the "persistence" capability.
       </entry>
       <entry>&gt;= 1.2</entry>
+     </row>
+     <row>
+      <entry><literal>"sensitive"</literal></entry>
+      <entry>BYTE</entry>
+      <entry>
+	The sensitivity of the message. See <xref linkend="sensitivity-levels"/>.
+      </entry>
+      <entry>&gt;= 1.3</entry>
      </row>
      <row>
       <entry><literal>"sound-file"</literal></entry>

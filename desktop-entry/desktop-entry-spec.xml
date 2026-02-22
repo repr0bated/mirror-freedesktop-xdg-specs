@@ -1022,6 +1022,9 @@
       <arg type='av' name='parameter' direction='in'/>
       <arg type='a{sv}' name='platform_data' direction='in'/>
     </method>
+    <method name='SaveState'>
+      <arg type='s' name='app_state_id' direction='in'/>
+    </method>
   </interface>]]>
     </programlisting>
     <para>
@@ -1045,8 +1048,12 @@
       The <literal>ActivateAction</literal> method is called when <link linkend="extra-actions">Desktop
       Actions</link> are activated.  The <literal>action-name</literal> parameter is the name of the action.
     </para>
+    <para>s
+      The <literal>SaveState</literal> method is called to request that the application saves its current state
+      so that it can be restored later via the app state ID provided in platform-data.
+    </para>
     <para>
-      All methods take a <literal>platform-data</literal> argument that is used in a similar way to how
+      Most methods take a <literal>platform-data</literal> argument that is used in a similar way to how
       environment variables might be used. Current fields described by the specification are:
     </para>
     <itemizedlist>
@@ -1064,6 +1071,14 @@
             the <varname>XDG_ACTIVATION_TOKEN</varname> environment variable, as specified by the <ulink
             url="https://gitlab.freedesktop.org/wayland/wayland-protocols/-/blob/main/staging/xdg-activation/xdg-activation-v1.xml">
             XDG Activation</ulink> protocol for Wayland.
+        </para>
+      </listitem>
+      <listitem>
+        <para>
+        <varname>app-state-id</varname>: This should be a string of the same value passed to the 
+            <literal>SaveState</literal> method and the <varname>APP_STATE_ID</varname> environment
+            variable as specified in this document. When present the application should restore the
+            state marked by the string to the best of its ability.
         </para>
       </listitem>
     </itemizedlist>

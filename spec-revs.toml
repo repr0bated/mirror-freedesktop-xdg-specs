@@ -250,6 +250,15 @@ gitrev = "b1a891e95eb4f28da4e43fb6cb7a662bc0431529"
 version = "0.1"
 gitrev = "HEAD"
 
+
+#
+# Intent Apps
+#
+
+[[intent-apps]]
+version = "0.1"
+gitrev = "HEAD"
+
 #
 # Secret Service
 #
@@ -536,6 +545,15 @@ gitrev = "87fb46a8631a8b509bb1b8026b88c7059f869ffd"
 [[systemtray]]
 version = "0.1"
 gitrev = "c8475bef1d1f84afcc89c710b6b5b214f11a670f"
+
+
+#
+# Terminal Intent
+#
+
+[[terminal-intent]]
+version = "0.1"
+gitrev = "HEAD"
 
 
 #

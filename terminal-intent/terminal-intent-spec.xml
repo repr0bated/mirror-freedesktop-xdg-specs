@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE article PUBLIC
+  "-//OASIS//DTD DocBook XML 5.0//EN"
+  "http://docbook.org/xml/5.0/dtd/docbook.dtd">
+<article
+  xmlns="http://docbook.org/ns/docbook" version="5.0"
+  xmlns:xlink="http://www.w3.org/1999/xlink">
+
+  <info>
+    <title>Terminal Intent</title>
+    <releaseinfo>0.1 (DRAFT)</releaseinfo>
+    <pubdate>2025-09-11</pubdate>
+    <authorgroup>
+      <author>
+        <personname>
+          <firstname>Zander</firstname>
+          <surname>Brown</surname>
+        </personname>
+        <affiliation>
+          <address>
+            <email>zbrown@gnome.org</email>
+          </address>
+        </affiliation>
+      </author>
+      <author>
+        <personname>
+          <firstname>David</firstname>
+          <surname>Faure</surname>
+        </personname>
+        <affiliation>
+          <address>
+            <email>faure@kde.org</email>
+          </address>
+        </affiliation>
+      </author>
+      <author>
+        <personname>
+          <firstname>Thayne</firstname>
+          <surname>McCombs</surname>
+        </personname>
+      </author>
+      <author>
+        <personname>
+          <firstname>Sebastian</firstname>
+          <surname>Wick</surname>
+        </personname>
+        <affiliation>
+          <address>
+            <email>swick@gnome.org</email>
+          </address>
+        </affiliation>
+      </author>
+    </authorgroup>
+  </info>
+
+  <section xml:id="about">
+    <title>About</title>
+    <para>
+      Non-graphical applications (‘termapps’) must be launched in a terminal
+      emulator.
+
+      This specification aims to provide a common interface for launching
+      terminal emulators.
+
+      The <link xlink:href="https://specifications.freedesktop.org/intent-app-spec">
+        Intent App specification</link> provides the means to discover and
+      select apps which implement this interface.
+    </para>
+    <para>
+      For general documentation on Intents, see the
+      <link xlink:href="https://specifications.freedesktop.org/desktop-entry-spec/latest/interfaces.html">
+        Desktop Entry specifications</link>, and the
+      <link xlink:href="https://specifications.freedesktop.org/intent-app-spec">
+        Intent App specification</link>.
+    </para>
+  </section>
+  <section xml:id="specification">
+    <title>Specification</title>
+    <para>
+      Applications implementing the Terminal Intent must indicate support for
+      it by adding the string <literal>org.freedesktop.Terminal1</literal> to
+      the <literal>Implements</literal> key in the desktop entry.
+    </para>
+    <para>
+      The app must be DBusActivatable, and the app's desktop file must be named
+      using the D-Bus "reverse DNS" convention.
+    </para>
+    <para>
+      The app must export the D-Bus interface
+      <literal>org.freedesktop.Terminal1</literal> on the same object path as
+      it exports the <literal>org.freedesktop.Application</literal> interface.
+    </para>
+    <programlisting>
+<![CDATA[<!DOCTYPE node PUBLIC
+      "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+      "https://dbus.freedesktop.org/doc/introspect.dtd" >
+<node>
+  <interface name="org.freedesktop.Terminal1">
+    <method name="LaunchCommand">
+      <arg type='aa{sv}' name='commands' direction='in' />
+      <arg type='ay' name='desktop_entry' direction='in' />
+      <arg type='a{sv}' name='options' direction='in' />
+      <arg type='a{sv}' name='platform_data' direction='in' />
+    </method>
+  </interface>
+</node>]]>
+    </programlisting>
+    <para>
+      Launch a terminal with a given command.
+
+      As paths may contain non-UTF-8 data parameters use null-terminated
+      <literal>ay</literal> rather than <literal>s</literal>. Implementations
+      should take care when handling these bytestrings.
+    </para>
+    <table>
+      <title>LaunchCommand arguments</title>
+      <tgroup cols="3">
+        <thead>
+          <row>
+            <entry>Parameter</entry>
+            <entry>Type</entry>
+            <entry>Description</entry>
+          </row>
+        </thead>
+        <tbody>
+          <row>
+            <entry><varname>commands</varname></entry>
+            <entry><literal>aa{sv}</literal></entry>
+            <entry>
+
+              Array of vardicts, where each vardict represents a command to
+              execute.
+
+              <table>
+                <title>Command keys</title>
+                <tgroup cols="3">
+                  <thead>
+                    <row>
+                      <entry>Key</entry>
+                      <entry>Type</entry>
+                      <entry>Description</entry>
+                    </row>
+                  </thead>
+                  <tbody>
+                    <row>
+                      <entry><varname>exec</varname></entry>
+                      <entry><literal>aay</literal></entry>
+                      <entry>
+                        Argument vector (<literal>execve(2)</literal>-style),
+                        or zero length.
+
+                        If the vector has zero length, a regular shell session
+                        should be launched instead.
+                      </entry>
+                    </row>
+                    <row>
+                      <entry><varname>env</varname></entry>
+                      <entry><literal>aay</literal></entry>
+                      <entry>
+                        Environment list (<literal>execve(2)</literal>-style),
+                        or zero length.
+
+                        These <literal>"key=value"</literal> values should
+                        modify (rather than substitute) the environment an
+                        implementation would otherwise use when invoking
+                        <literal>exec</literal>.
+                      </entry>
+                    </row>
+                    <row>
+                      <entry><varname>working_directory</varname></entry>
+                      <entry><literal>ay</literal></entry>
+                      <entry>
+                        Specifies the directory <literal>exec</literal> should
+                        be launched in.
+
+                        If the bytestring has zero length, implementations
+                        should use <literal>$HOME</literal> or equivalent
+                        instead.
+
+                        When launching a Desktop Entry, the value of
+                        <literal>Path</literal> should be used (if present).
+                      </entry>
+                    </row>
+                  </tbody>
+                </tgroup>
+              </table>
+            </entry>
+          </row>
+          <row>
+            <entry><varname>desktop_entry</varname></entry>
+            <entry><literal>ay</literal></entry>
+            <entry>
+              The full path to the Desktop Entry for being launched, or zero
+              length when not applicable.
+              Implementations may use this for things such as window title,
+              though such behaviour is optional.
+              Callers should pass this when lunching termapp.
+            </entry>
+          </row>
+          <row>
+            <entry><varname>options</varname></entry>
+            <entry><literal>a{sv}</literal></entry>
+            <entry>
+              Additional options. Implementations should try to implement as
+              many of these options as possible.
+
+              <table>
+                <title>Supported options</title>
+                <tgroup cols="3">
+                  <thead>
+                    <row>
+                      <entry>Option</entry>
+                      <entry>Type</entry>
+                      <entry>Description</entry>
+                    </row>
+                  </thead>
+                  <tbody>
+                    <row>
+                      <entry><varname>keep-terminal-open</varname></entry>
+                      <entry><literal>b</literal></entry>
+                      <entry>
+                        Terminal should be held open after
+                        <literal>exec</literal> exists so a user can inspect
+                        the output.
+                      </entry>
+                    </row>
+                  </tbody>
+                </tgroup>
+              </table>
+            </entry>
+          </row>
+          <row>
+            <entry><varname>platform_data</varname></entry>
+            <entry><literal>a{sv}</literal></entry>
+            <entry>
+              Meta information such as <literal>desktop-startup-id</literal> or
+              <literal>activation-token</literal>.
+
+              See
+              <link xlink:href="https://specifications.freedesktop.org/desktop-entry-spec/latest/dbus.html">
+                org.freedesktop.Application </link>.
+            </entry>
+          </row>
+        </tbody>
+      </tgroup>
+    </table>
+  </section>
+  <section xml:id="example-usage">
+    <title>Example Usage</title>
+    <para>
+      Given a hypothetical text-based editor
+    </para>
+    <programlisting>
+<![CDATA[[Desktop Entry]
+Version=1.0
+Type=Application
+Terminal=true
+Name=Editor
+Comment=A terminal text editor
+Exec=xdg-editor %f
+Path=/opt/xdg/editor
+Icon=org.freedesktop.DuperEditor
+MimeType=text/plain]]>
+    </programlisting>
+    <para>
+      And a chosen terminal emulator
+    </para>
+    <programlisting>
+<![CDATA[[Desktop Entry]
+Version=1.0
+Type=Application
+Name=SuperTerm
+Comment=The best terminal available!
+Exec=xdg-super-term
+Icon=org.freedesktop.SuperTerm
+Implements=org.freedesktop.Terminal1]]>
+    </programlisting>
+    <para>
+A file “sweden.txt” would be opened in Editor (via SuperTerm) with a call
+resembling
+    </para>
+    <programlisting>
+<![CDATA[Name: org.freedesktop.SuperTerm
+Path: /org/freedesktop/SuperTerm
+org.freedesktop.Terminal1.LaunchCommand([
+                                          {
+                                            'exec': [b'xdg-editor', b'/path/to/sweden.txt'],
+                                            'env': [],
+                                            'working_directory': b'/opt/xdg/editor'
+                                          }
+                                        ],
+                                        b'/usr/share/applications/org.freedesktop.Editor.desktop',
+                                        {},
+                                        {'desktop-startup-id': 'token'})]]>
+    </programlisting>
+  </section>
+</article>

@@ -38,6 +38,11 @@ gitweb = "https://gitlab.freedesktop.org/dbus/dbus"
 externally_managed = true
 docs_url="https://dbus.freedesktop.org/doc/dbus-specification.html"
 
+[deeplink-intent]
+gitweb = "https://gitlab.freedesktop.org/xdg/xdg-specs"
+local = true
+single_page = true
+
 [desktop-entry]
 gitweb = "https://gitlab.freedesktop.org/xdg/xdg-specs"
 local = true
@@ -98,6 +103,11 @@ single_page = true
 location = "idle-inhibit/specification.xml"
 project_root="idle-inhibit"
 aliases = ['idle-inhibit-spec']
+
+[intent-apps]
+gitweb = "https://gitlab.freedesktop.org/xdg/xdg-specs"
+local = true
+single_page = true
 
 [menu]
 gitweb = "https://gitlab.freedesktop.org/xdg/xdg-specs"

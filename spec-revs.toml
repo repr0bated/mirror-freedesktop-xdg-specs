@@ -74,6 +74,15 @@ gitrev = "6fd1509ba3677ac434176882fbf1ca5d7603651e"
 
 
 #
+# Deeplink Intent
+#
+
+[[deeplink-intent]]
+version = "latest"
+gitrev = "HEAD"
+
+
+#
 # Desktop Entry
 #
 
@@ -248,6 +257,15 @@ gitrev = "b1a891e95eb4f28da4e43fb6cb7a662bc0431529"
 
 [[idle-inhibit]]
 version = "0.1"
+gitrev = "HEAD"
+
+
+#
+# Idle Inhibit
+#
+
+[[intent-apps]]
+version = "1.0.0"
 gitrev = "HEAD"
 
 #

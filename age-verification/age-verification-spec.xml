@@ -1,0 +1,272 @@
+<!DOCTYPE article PUBLIC "-//OASIS//DTD DocBook XML V4.1.2//EN"
+                         "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd" [
+                         ]>
+<article id="index" lang="en">
+  <articleinfo>
+    <title>Age Verification Signal Specification</title>
+    <releaseinfo>Version 0.1 DRAFT</releaseinfo>
+    <pubdate>4th March 2026</pubdate>
+    <authorgroup>
+      <author>
+        <firstname>Dylan</firstname>
+        <surname>Taylor</surname>
+        <affiliation>
+          <address>
+            <email>dylan@dylanmtaylor.com</email>
+          </address>
+        </affiliation>
+      </author>
+    </authorgroup>
+  </articleinfo>
+
+  <sect1 id="introduction">
+    <title>Introduction</title>
+    <para>
+      This specification defines a system-level D-Bus API for storing and
+      querying per-user age bracket information on Linux desktop systems.
+      It enables applications to obtain age-appropriate content signals
+      without requiring each application to independently collect or store
+      age data.
+    </para>
+    <para>
+      The specification is motivated by recent legislation requiring
+      computing device manufacturers and operating system vendors to
+      provide age verification signals, including California AB-1043
+      (Digital Age Assurance Act) and Colorado SB26-051 (Age Attestation
+      on Computing Devices).
+    </para>
+  </sect1>
+
+  <sect1 id="terminology">
+    <title>Terminology</title>
+    <variablelist>
+      <varlistentry>
+        <term>Age Bracket</term>
+        <listitem>
+          <para>
+            A coarse age range classification. The exact birth date is never
+            exposed; only the bracket is made available to querying
+            applications.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Birth Year</term>
+        <listitem>
+          <para>
+            The calendar year of birth provided during initial system setup
+            or user account creation. Stored privately and used only to
+            compute the age bracket.
+          </para>
+        </listitem>
+      </varlistentry>
+    </variablelist>
+  </sect1>
+
+  <sect1 id="age-brackets">
+    <title>Age Brackets</title>
+    <para>
+      Implementations MUST support the following age brackets, represented
+      as unsigned 32-bit integers:
+    </para>
+    <informaltable>
+      <tgroup cols="3">
+        <thead>
+          <row>
+            <entry>Value</entry>
+            <entry>Name</entry>
+            <entry>Description</entry>
+          </row>
+        </thead>
+        <tbody>
+          <row>
+            <entry>0</entry>
+            <entry>Unknown</entry>
+            <entry>Age data has not been provided for this user.</entry>
+          </row>
+          <row>
+            <entry>1</entry>
+            <entry>Under 13</entry>
+            <entry>User is under 13 years of age (COPPA-relevant).</entry>
+          </row>
+          <row>
+            <entry>2</entry>
+            <entry>13 to 15</entry>
+            <entry>User is between 13 and 15 years of age inclusive.</entry>
+          </row>
+          <row>
+            <entry>3</entry>
+            <entry>16 to 17</entry>
+            <entry>User is between 16 and 17 years of age inclusive.</entry>
+          </row>
+          <row>
+            <entry>4</entry>
+            <entry>18 or older</entry>
+            <entry>User is 18 years of age or older.</entry>
+          </row>
+        </tbody>
+      </tgroup>
+    </informaltable>
+    <para>
+      The bracket is computed dynamically from the stored birth year and
+      the current calendar year: <literal>age = current_year - birth_year</literal>.
+      This means a user's bracket may change over time without any action
+      from the user.
+    </para>
+  </sect1>
+
+  <sect1 id="dbus-api">
+    <title>D-Bus API</title>
+    <para>
+      Implementations MUST expose the following D-Bus interface on the
+      system bus.
+    </para>
+
+    <sect2 id="dbus-service-name">
+      <title>Service Details</title>
+      <itemizedlist>
+        <listitem>
+          <para>Bus name: <literal>org.freedesktop.AgeVerification</literal></para>
+        </listitem>
+        <listitem>
+          <para>Object path: <literal>/org/freedesktop/AgeVerification</literal></para>
+        </listitem>
+        <listitem>
+          <para>Interface: <literal>org.freedesktop.AgeVerification</literal></para>
+        </listitem>
+      </itemizedlist>
+    </sect2>
+
+    <sect2 id="dbus-methods">
+      <title>Methods</title>
+
+      <sect3 id="GetAgeBracket">
+        <title>GetAgeBracket</title>
+        <para>
+          Returns the age bracket for the specified system user.
+        </para>
+        <programlisting>
+GetAgeBracket (IN  String username,
+               OUT UInt32 bracket)
+        </programlisting>
+        <variablelist>
+          <varlistentry>
+            <term><literal>username</literal> (String, in)</term>
+            <listitem>
+              <para>The system username to query.</para>
+            </listitem>
+          </varlistentry>
+          <varlistentry>
+            <term><literal>bracket</literal> (UInt32, out)</term>
+            <listitem>
+              <para>
+                The age bracket value as defined in
+                <xref linkend="age-brackets"/>. Returns 0 (Unknown) if no
+                age data exists for the user.
+              </para>
+            </listitem>
+          </varlistentry>
+        </variablelist>
+      </sect3>
+
+      <sect3 id="SetAge">
+        <title>SetAge</title>
+        <para>
+          Stores the birth year for the specified system user. This method
+          SHOULD only be callable by privileged processes (e.g. the
+          initial setup wizard or system settings application).
+        </para>
+        <programlisting>
+SetAge (IN String username,
+        IN Int32  birth_year)
+        </programlisting>
+        <variablelist>
+          <varlistentry>
+            <term><literal>username</literal> (String, in)</term>
+            <listitem>
+              <para>The system username to set age data for.</para>
+            </listitem>
+          </varlistentry>
+          <varlistentry>
+            <term><literal>birth_year</literal> (Int32, in)</term>
+            <listitem>
+              <para>The four-digit calendar year of birth.</para>
+            </listitem>
+          </varlistentry>
+        </variablelist>
+      </sect3>
+    </sect2>
+  </sect1>
+
+  <sect1 id="storage">
+    <title>Data Storage</title>
+    <para>
+      Implementations SHOULD store per-user age data in individual files
+      under <literal>/var/lib/AccountsService/users/</literal>, named
+      <literal>&lt;username&gt;.age</literal>. Each file contains a JSON
+      object:
+    </para>
+    <programlisting>
+{"birth_year": 1990}
+    </programlisting>
+    <para>
+      Files MUST be readable only by the service process (mode 0600 or
+      equivalent). The birth year MUST NOT be exposed to unprivileged
+      applications; only the computed age bracket is returned via the
+      D-Bus API.
+    </para>
+  </sect1>
+
+  <sect1 id="privacy">
+    <title>Privacy Considerations</title>
+    <para>
+      This specification is designed to minimize the amount of personal
+      information exposed to applications:
+    </para>
+    <itemizedlist>
+      <listitem>
+        <para>
+          Only a coarse age bracket is exposed, not the exact birth date
+          or birth year.
+        </para>
+      </listitem>
+      <listitem>
+        <para>
+          The stored birth year is kept in a privileged location and is
+          never transmitted to querying applications.
+        </para>
+      </listitem>
+      <listitem>
+        <para>
+          No age data is shared with third parties by the service itself.
+        </para>
+      </listitem>
+    </itemizedlist>
+  </sect1>
+
+  <sect1 id="security">
+    <title>Security Considerations</title>
+    <itemizedlist>
+      <listitem>
+        <para>
+          The <literal>SetAge</literal> method MUST be restricted via
+          D-Bus policy to privileged callers (e.g. root or a dedicated
+          system group).
+        </para>
+      </listitem>
+      <listitem>
+        <para>
+          The <literal>GetAgeBracket</literal> method MAY be accessible
+          to any local session user, as it only returns a coarse bracket.
+        </para>
+      </listitem>
+      <listitem>
+        <para>
+          Implementations MUST validate the <literal>username</literal>
+          parameter to prevent path traversal or injection attacks when
+          constructing file paths.
+        </para>
+      </listitem>
+    </itemizedlist>
+  </sect1>
+</article>

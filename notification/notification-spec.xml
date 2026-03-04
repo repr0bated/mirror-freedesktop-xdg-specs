@@ -567,6 +567,21 @@
       <entry>An online presence change notification.</entry>
      </row>
      <row>
+      <entry><literal>"sms"</literal></entry>
+      <entry>
+       A short message-related notification that doesn't fit
+       into any other category.
+      </entry>
+     </row>
+     <row>
+      <entry><literal>"sms.error"</literal></entry>
+      <entry>An short message error notification.</entry>
+     </row>
+     <row>
+      <entry><literal>"sms.received"</literal></entry>
+      <entry>A received short message notification.</entry>
+     </row>
+     <row>
       <entry><literal>"transfer"</literal></entry>
       <entry>
        A generic file transfer or download notification that doesn't fit

@@ -1274,6 +1274,18 @@ application/x-bar=bar.desktop;</programlisting>
               <entry>string</entry>
               <entry>NO</entry>
             </row>
+            <row>
+              <entry id="key-action-onlyshowin"><varname>OnlyShowIn</varname>, <varname>NotShowIn</varname></entry>
+              <entry>
+                A list of strings identifying the desktop environments that
+                should display/not display a given action entry.
+                See the <link linkend="key-onlyshowin"><varname>OnlyShowIn</varname>, <varname>NotShowIn</varname> keys</link>
+                for details on how these keys work.
+                Note that the action may still exposed for <varname>DBusActivatable</varname> applications.
+              </entry>
+              <entry>string(s)</entry>
+              <entry>NO</entry>
+            </row>
           </tbody>
         </tgroup>
       </table>
